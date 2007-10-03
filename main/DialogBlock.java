@@ -69,6 +69,14 @@ public class DialogBlock
 		if(if_item[0] != -1)
 		{
 			script += "	IF_ITEM " + if_item[0] + "\n";
+			if(if_item[1] != -1)
+			{
+				script += "	IF_ITEM2 " + if_item[1] + "\n";
+			}
+			if(if_item[2] != -1)
+			{
+				script += "	IF_ITEM3 " + if_item[2] + "\n";
+			}
 			script += "	GOTO " + if_item_goto + "\n";
 		}
 		script += "	NAME \"" + getName() + "\"\n";

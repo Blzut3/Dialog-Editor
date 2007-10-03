@@ -10,14 +10,19 @@ import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.text.*;
 
-public class GUI implements ActionListener, CaretListener, ChangeListener, ItemListener
+public class GUI extends WindowAdapter implements ActionListener, CaretListener, ChangeListener, ItemListener, WindowListener
 {
+	boolean previewOpen = false;
 	JFrame editor = new JFrame("Dialog Editor : " + Main.configuration.mobj.get(0));
 	public Dialog dialog = new Dialog();
+	Dialog dialogCopy = new Dialog();
 	JComboBox dropItemMobj = new JComboBox(getMobjList());
 	JComboBox ifItemMobj = new JComboBox(getMobjList());
+	JComboBox ifItem2Mobj = new JComboBox(getMobjList());
+	JComboBox ifItem3Mobj = new JComboBox(getMobjList());
 	JComboBox giveMobj = new JComboBox(getMobjList());
 	JComboBox costMobj = new JComboBox(getMobjList());
+	JComboBox altCostMobj = new JComboBox(getMobjList());
 	JComboBox backdropPicker = new JComboBox();
 	public JComboBox choicePicker = new JComboBox();
 	JMenuBar menuBar = new JMenuBar();
@@ -32,7 +37,8 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 		new JMenuItem("New NPC"),
 		new JMenuItem("Change NPC"),
 		new JMenuItem("Delete NPC"),
-		new JMenuItem("Change Mobj")
+		new JMenuItem("Change Mobj"),
+		new JMenuItem("Preview")
 	};
 	JTabbedPane tabs = new JTabbedPane(JTabbedPane.BOTTOM);
 	JPanel preview = new JPanel(new BorderLayout());
@@ -54,11 +60,12 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 	public JSpinner pageSpinner_link = new JSpinner();
 	JSpinner logSpinner = new JSpinner(new SpinnerNumberModel(-1, -1, 99999, 1));
 	JSpinner costSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 65535, 1));
+	JSpinner altCostSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 65535, 1));
 	JCheckBox noDisplayCost = new JCheckBox();
 	JCheckBox showNext = new JCheckBox(); //should the next page be shown immediately?
 	JButton[] button = {
-		new JButton("N"), //new page
-		new JButton("D"), //delete page
+		new JButton("New"), //new page
+		new JButton("Delete"), //delete page
 		new JButton("Apply Settings"),
 		new JButton("Apply Changes"), //noices
 		new JButton("New"), //choices
@@ -69,11 +76,11 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 	public GUI()
 	{
 		editor.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		editor.setSize(new Dimension(335, 255+29+18));
-		editor.setMinimumSize(new Dimension(335, 255+29+18));
+		editor.setSize(new Dimension(655, 502));
+		editor.setMinimumSize(new Dimension(655, 502));
 		editor.setJMenuBar(menuBar);
 		editor.add(tabs);
-		editor.add(new JLabel("v0.1 Alpha", JLabel.RIGHT), BorderLayout.SOUTH);
+		editor.add(new JLabel("v0.2 Alpha", JLabel.RIGHT), BorderLayout.SOUTH);
 		menuBar.add(menu_file);
 		{
 			menu_file.add(menuItem[0]);
@@ -113,6 +120,10 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 			menu_editor.add(menuItem[8]);
 			menuItem[8].addActionListener(this);
 			menuItem[8].setActionCommand("PickMobj");
+			menu_editor.addSeparator();
+			menu_editor.add(menuItem[9]);
+			menuItem[9].addActionListener(this);
+			menuItem[9].setActionCommand("Preview");
 		}
 		tabs.addTab("Dialog", dialogPane);
 		{
@@ -174,12 +185,26 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 			dialogSettings.add(ifItemMobj);
 			layout.putConstraint(SpringLayout.WEST, ifItemMobj, 0, SpringLayout.WEST, dropItemMobj);
 			layout.putConstraint(SpringLayout.NORTH, ifItemMobj, -3, SpringLayout.NORTH, ifItem);
+			JLabel ifItem2 = new JLabel("Or:"); //if Item2
+			dialogSettings.add(ifItem2);
+			layout.putConstraint(SpringLayout.NORTH, ifItem2, 10, SpringLayout.SOUTH, ifItem);
+			layout.putConstraint(SpringLayout.EAST, ifItem2, 0, SpringLayout.EAST, ifItem);
+			dialogSettings.add(ifItem2Mobj);
+			layout.putConstraint(SpringLayout.WEST, ifItem2Mobj, 0, SpringLayout.WEST, ifItemMobj);
+			layout.putConstraint(SpringLayout.NORTH, ifItem2Mobj, -3, SpringLayout.NORTH, ifItem2);
+			JLabel ifItem3 = new JLabel("Or:"); //if Item3
+			dialogSettings.add(ifItem3);
+			layout.putConstraint(SpringLayout.NORTH, ifItem3, 10, SpringLayout.SOUTH, ifItem2);
+			layout.putConstraint(SpringLayout.EAST, ifItem3, 0, SpringLayout.EAST, ifItem2);
+			dialogSettings.add(ifItem3Mobj);
+			layout.putConstraint(SpringLayout.WEST, ifItem3Mobj, 0, SpringLayout.WEST, ifItem2Mobj);
+			layout.putConstraint(SpringLayout.NORTH, ifItem3Mobj, -3, SpringLayout.NORTH, ifItem3);
 			JLabel gotoLabel = new JLabel("Go to:");
 			dialogSettings.add(gotoLabel);
-			layout.putConstraint(SpringLayout.NORTH, gotoLabel, 10, SpringLayout.SOUTH, ifItem);
+			layout.putConstraint(SpringLayout.NORTH, gotoLabel, 10, SpringLayout.SOUTH, ifItem3);
 			layout.putConstraint(SpringLayout.WEST, gotoLabel, 15, SpringLayout.WEST, ifItem);
 			dialogSettings.add(pageSpinner_ifItem);
-			layout.putConstraint(SpringLayout.WEST, pageSpinner_ifItem, 0, SpringLayout.WEST, ifItemMobj);
+			layout.putConstraint(SpringLayout.WEST, pageSpinner_ifItem, 5, SpringLayout.EAST, gotoLabel);
 			layout.putConstraint(SpringLayout.NORTH, pageSpinner_ifItem, -3, SpringLayout.NORTH, gotoLabel);
 			button[2].addActionListener(this);
 			button[2].setActionCommand("ApplySettings");
@@ -228,33 +253,33 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 			layout.putConstraint(SpringLayout.WEST, noText, 0, SpringLayout.WEST, yesText);
 			JLabel logLabel = new JLabel("Log Number:");
 			choiceEditPanel.add(logLabel);
-			layout.putConstraint(SpringLayout.NORTH, logLabel, 0, SpringLayout.NORTH, textLabel);
-			layout.putConstraint(SpringLayout.WEST, logLabel, 2, SpringLayout.EAST, choiceText);
+			layout.putConstraint(SpringLayout.NORTH, logLabel, 6, SpringLayout.SOUTH, noLabel);
+			layout.putConstraint(SpringLayout.WEST, logLabel, 0, SpringLayout.WEST, noLabel);
 			choiceEditPanel.add(logSpinner);
-			layout.putConstraint(SpringLayout.NORTH, logSpinner, 0, SpringLayout.NORTH, yesText);
-			layout.putConstraint(SpringLayout.WEST, logSpinner, 2, SpringLayout.EAST, yesText);
+			layout.putConstraint(SpringLayout.NORTH, logSpinner, -1, SpringLayout.NORTH, logLabel);
+			layout.putConstraint(SpringLayout.WEST, logSpinner, 5, SpringLayout.EAST, logLabel);
 			JLabel logLabelNote = new JLabel("-1 means no log");
 			choiceEditPanel.add(logLabelNote);
-			layout.putConstraint(SpringLayout.NORTH, logLabelNote, 0, SpringLayout.NORTH, noLabel);
-			layout.putConstraint(SpringLayout.WEST, logLabelNote, 2, SpringLayout.EAST, noText);
+			layout.putConstraint(SpringLayout.NORTH, logLabelNote, 0, SpringLayout.NORTH, logLabel);
+			layout.putConstraint(SpringLayout.WEST, logLabelNote, 5, SpringLayout.EAST, logSpinner);
 			JLabel giveLabel = new JLabel("Give Item:");
 			choiceEditPanel.add(giveLabel);
-			layout.putConstraint(SpringLayout.NORTH, giveLabel, 6, SpringLayout.SOUTH, noLabel);
-			layout.putConstraint(SpringLayout.WEST, giveLabel, 0, SpringLayout.WEST, noLabel);
+			layout.putConstraint(SpringLayout.NORTH, giveLabel, 6, SpringLayout.SOUTH, logLabel);
+			layout.putConstraint(SpringLayout.WEST, giveLabel, 0, SpringLayout.WEST, logLabel);
 			choiceEditPanel.add(giveMobj);
 			layout.putConstraint(SpringLayout.NORTH, giveMobj, -1, SpringLayout.NORTH, giveLabel);
 			layout.putConstraint(SpringLayout.WEST, giveMobj, 5, SpringLayout.EAST, giveLabel);
 			JLabel costLabel = new JLabel("Cost:");
 			choiceEditPanel.add(costLabel);
-			layout.putConstraint(SpringLayout.NORTH, costLabel, 8, SpringLayout.SOUTH, giveLabel);
+			layout.putConstraint(SpringLayout.NORTH, costLabel, 11, SpringLayout.SOUTH, giveLabel);
 			layout.putConstraint(SpringLayout.WEST, costLabel, 0, SpringLayout.WEST, giveLabel);
 			choiceEditPanel.add(costMobj);
-			layout.putConstraint(SpringLayout.NORTH, costMobj, -1, SpringLayout.NORTH, costLabel);
+			layout.putConstraint(SpringLayout.NORTH, costMobj, -2, SpringLayout.NORTH, costLabel);
 			layout.putConstraint(SpringLayout.WEST, costMobj, 0, SpringLayout.WEST, giveMobj);
 			JLabel amountLabel = new JLabel("Amount:");
 			choiceEditPanel.add(amountLabel);
-			layout.putConstraint(SpringLayout.NORTH, amountLabel, 10, SpringLayout.SOUTH, costLabel);
-			layout.putConstraint(SpringLayout.WEST, amountLabel, 0, SpringLayout.WEST, costLabel);
+			layout.putConstraint(SpringLayout.NORTH, amountLabel, 0, SpringLayout.NORTH, costLabel);
+			layout.putConstraint(SpringLayout.WEST, amountLabel, 5, SpringLayout.EAST, costMobj);
 			choiceEditPanel.add(costSpinner);
 			layout.putConstraint(SpringLayout.NORTH, costSpinner, -1, SpringLayout.NORTH, amountLabel);
 			layout.putConstraint(SpringLayout.WEST, costSpinner, 5, SpringLayout.EAST, amountLabel);
@@ -265,24 +290,38 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 			choiceEditPanel.add(noDisplayCost);
 			layout.putConstraint(SpringLayout.NORTH, noDisplayCost, -1, SpringLayout.NORTH, displayLabel);
 			layout.putConstraint(SpringLayout.WEST, noDisplayCost, 5, SpringLayout.EAST, displayLabel);
+			JLabel altCostLabel = new JLabel("Alt-Cost:");
+			choiceEditPanel.add(altCostLabel);
+			layout.putConstraint(SpringLayout.NORTH, altCostLabel, 11, SpringLayout.SOUTH, costLabel);
+			layout.putConstraint(SpringLayout.WEST, altCostLabel, 0, SpringLayout.WEST, costLabel);
+			choiceEditPanel.add(altCostMobj);
+			layout.putConstraint(SpringLayout.NORTH, altCostMobj, -2, SpringLayout.NORTH, altCostLabel);
+			layout.putConstraint(SpringLayout.WEST, altCostMobj, 0, SpringLayout.WEST, giveMobj);
+			JLabel altAmountLabel = new JLabel("Amount:");
+			choiceEditPanel.add(altAmountLabel);
+			layout.putConstraint(SpringLayout.NORTH, altAmountLabel, 0, SpringLayout.NORTH, altCostLabel);
+			layout.putConstraint(SpringLayout.WEST, altAmountLabel, 5, SpringLayout.EAST, altCostMobj);
+			choiceEditPanel.add(altCostSpinner);
+			layout.putConstraint(SpringLayout.NORTH, altCostSpinner, -1, SpringLayout.NORTH, altAmountLabel);
+			layout.putConstraint(SpringLayout.WEST, altCostSpinner, 5, SpringLayout.EAST, altAmountLabel);
 			JLabel linkLabel = new JLabel("Go to:");
 			choiceEditPanel.add(linkLabel);
-			layout.putConstraint(SpringLayout.NORTH, linkLabel, 7, SpringLayout.NORTH, giveLabel);
-			layout.putConstraint(SpringLayout.WEST, linkLabel, 2, SpringLayout.EAST, giveMobj);
+			layout.putConstraint(SpringLayout.NORTH, linkLabel, 10, SpringLayout.SOUTH, altCostLabel);
+			layout.putConstraint(SpringLayout.WEST, linkLabel, 0, SpringLayout.WEST, altCostLabel);
 			choiceEditPanel.add(pageSpinner_link);
-			layout.putConstraint(SpringLayout.NORTH, pageSpinner_link, 0, SpringLayout.NORTH, costLabel);
-			layout.putConstraint(SpringLayout.WEST, pageSpinner_link, 0, SpringLayout.WEST, linkLabel);
-			JLabel showNextLabel = new JLabel("Immediate ^:");
+			layout.putConstraint(SpringLayout.NORTH, pageSpinner_link, -1, SpringLayout.NORTH, linkLabel);
+			layout.putConstraint(SpringLayout.WEST, pageSpinner_link, 5, SpringLayout.EAST, linkLabel);
+			JLabel showNextLabel = new JLabel("Immediate:");
 			choiceEditPanel.add(showNextLabel);
-			layout.putConstraint(SpringLayout.NORTH, showNextLabel, 0, SpringLayout.NORTH, displayLabel);
-			layout.putConstraint(SpringLayout.WEST, showNextLabel, 2, SpringLayout.EAST, noDisplayCost);
+			layout.putConstraint(SpringLayout.NORTH, showNextLabel, 0, SpringLayout.NORTH, linkLabel);
+			layout.putConstraint(SpringLayout.WEST, showNextLabel, 5, SpringLayout.EAST, pageSpinner_link);
 			choiceEditPanel.add(showNext);
 			layout.putConstraint(SpringLayout.NORTH, showNext, -1, SpringLayout.NORTH, showNextLabel);
 			layout.putConstraint(SpringLayout.WEST, showNext, 5, SpringLayout.EAST, showNextLabel);
 		}
 		tabs.addTab("Preview", preview);
 		{
-			preview.add(dialog);
+			preview.add(dialogCopy);
 		}
 		editor.setVisible(true);
 	}
@@ -295,6 +334,8 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 		voice.setText(page.getVoice());
 		dropItemMobj.setSelectedIndex(Main.page.drop+1);
 		ifItemMobj.setSelectedIndex(Main.page.if_item[0]+1);
+		ifItem2Mobj.setSelectedIndex(Main.page.if_item[1]+1);
+		ifItem3Mobj.setSelectedIndex(Main.page.if_item[2]+1);
 		pageSpinner_ifItem.getModel().setValue(Main.page.if_item_goto);
 		choicePicker.setModel(new DefaultComboBoxModel(Main.page.choices.toArray()));
 		if(Main.page.choices.size() != 0)
@@ -314,11 +355,15 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 		noText.setText(choice.no);
 		logSpinner.getModel().setValue(choice.log);
 		costSpinner.getModel().setValue(choice.cost_check);
+		altCostSpinner.getModel().setValue(choice.altcost_check);
 		giveMobj.setSelectedIndex(choice.give+1);
 		costMobj.setSelectedIndex(choice.cost+1);
+		altCostMobj.setSelectedIndex(choice.altcost+1);
 		noDisplayCost.setSelected(choice.noDisplayCost);
 		showNext.setSelected(choice.showNext);
 		pageSpinner_link.getModel().setValue(choice.link);
+		if(previewOpen)
+			dialog.repaint();
 	}
 	public void actionPerformed(ActionEvent e)
 	{
@@ -439,6 +484,8 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 			Main.page.setVoice(voice.getText());
 			Main.page.drop = dropItemMobj.getSelectedIndex()-1;
 			Main.page.if_item[0] = ifItemMobj.getSelectedIndex()-1;
+			Main.page.if_item[1] = ifItem2Mobj.getSelectedIndex()-1;
+			Main.page.if_item[2] = ifItem3Mobj.getSelectedIndex()-1;
 			Main.page.if_item_goto = (Integer) pageSpinner_ifItem.getModel().getValue();
 		}
 		else if(cmd.equals("ApplyChoice"))
@@ -455,9 +502,13 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 			choice.give = giveMobj.getSelectedIndex()-1;
 			choice.cost = costMobj.getSelectedIndex()-1;
 			choice.cost_check = (Integer) costSpinner.getModel().getValue();
-			choice.noDisplayCost = noDisplayCost.isSelected();
+			choice.altcost = altCostMobj.getSelectedIndex()-1;
+			choice.altcost_check = (Integer) altCostSpinner.getModel().getValue();
+			choice.noDisplayCost = !noDisplayCost.isSelected();
 			choice.link = (Integer) pageSpinner_link.getModel().getValue();
 			choice.showNext = showNext.isSelected();
+			if(previewOpen)
+				dialog.repaint();
 		}
 		else if(cmd.equals("Save") || cmd.equals("Compile"))
 		{
@@ -496,6 +547,17 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 				}
 			}
 		}
+		else if(cmd.equals("Preview"))
+		{
+			JFrame frame = new JFrame("Preview");
+			frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+			frame.add(dialog);
+			frame.setSize(new Dimension(330, 233));
+			frame.setMinimumSize(new Dimension(330, 233));
+			frame.setVisible(true);
+			frame.addWindowListener(this);
+			previewOpen = true;
+		}
 		//to compile the file must be saved so we save then compile
 		if(cmd.equals("Compile"))
 		{
@@ -516,6 +578,8 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 	public void caretUpdate(CaretEvent e)
 	{
 		JTextComponent source = (JTextComponent) e.getSource();
+		if(previewOpen)
+			dialog.repaint();
 		if(source == dialogText)
 		{
 			Main.page.setDialog(source.getText());
@@ -550,5 +614,9 @@ public class GUI implements ActionListener, CaretListener, ChangeListener, ItemL
 				setChoice((DialogChoice) e.getItem());
 			}
 		}
+	}
+	public void windowClosed(WindowEvent e)
+	{
+		previewOpen = false;
 	}
 }

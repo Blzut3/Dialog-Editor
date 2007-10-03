@@ -19,6 +19,7 @@ public class Dialog extends JPanel
 	private DoomImage backdrop = null;
 	Image backBuffer;
 	Graphics bb;
+	private final Color shadow = new Color(0, 0, 0, 127);
 
 	public void addNotify()
 	{
@@ -38,15 +39,20 @@ public class Dialog extends JPanel
 		{
 			bb.drawImage(backdrop.image, -backdrop.xoffset, -backdrop.yoffset, this);
 		}
+		else
+		{
+			bb.setColor(shadow);
+			bb.fillRect(14, 14, 290, drawString(bb, page.getDialog(), BORDER+8, BORDER+16, TRANSLATION_NONE, 1).height+FONT_HEIGHT+10);
+		}
 		drawString(bb, page.getName(), BORDER, BORDER, TRANSLATION_WHITE);
 		drawString(bb, page.getDialog(), BORDER+8, BORDER+16, TRANSLATION_NONE);
 		//Time to start the options
-		bb.setColor(new Color(0, 0, 0, 127));
+		bb.setColor(shadow);
 		bb.fillRect(BORDER+12, BORDER+122, 272, 3+((FONT_HEIGHT-1)*(page.choices.size()+1)));
 		for(int i = 0;i < page.choices.size();i++)
 		{
 			drawString(bb, (i+1) + ".", BORDER+38-getWidth((i+1) + "."), BORDER+124+((FONT_HEIGHT-1)*i), TRANSLATION_WHITE);
-			drawString(bb, page.choices.get(i).toString(), BORDER+52, BORDER+124+((FONT_HEIGHT-1)*i), TRANSLATION_GREEN);
+			drawString(bb, page.choices.get(i).toString(), BORDER+52, BORDER+124+((FONT_HEIGHT-1)*i), TRANSLATION_GREEN, 2);
 		}
 		//now there is always the "thanks, bye" option (text varies)
 		drawString(bb, (page.choices.size()+1) + ".", BORDER+38-getWidth((page.choices.size()+1) + "."), BORDER+124+((FONT_HEIGHT-1)*page.choices.size()), TRANSLATION_WHITE);
@@ -65,9 +71,28 @@ public class Dialog extends JPanel
 	}
 	public void drawString(Graphics g, String string, int x, int y, int translation)
 	{
+		drawString(g, string, x, y, translation, 0);
+	}
+	public Dimension drawString(Graphics g, String string, int x, int y, int translation, int flags)
+	{
+		boolean drawImage = true; //1 - don't draw image
+		boolean wordWrap = true; //2 - no word wrap
+		//get flags
+		if(flags >= 2)
+		{
+			wordWrap = false;
+			flags -= 2;
+		}
+		if(flags >= 1)
+		{
+			drawImage = false;
+			flags -= 1;
+		}
+		//draw image
 		string = string.toUpperCase();
 		char[] str = string.toCharArray();
 		int startingX = x;
+		int startingY = y;
 		int i = 0;
 		for(char character : str)
 		{
@@ -86,7 +111,7 @@ public class Dialog extends JPanel
 					{
 						nextWord = nextWord.substring(0, nextWord.indexOf(" "));
 					}
-					if(x+getWidth(nextWord) > 298)
+					if(x+getWidth(nextWord) > 298 && wordWrap)
 					{
 						y += FONT_HEIGHT;
 						x = startingX;
@@ -101,16 +126,18 @@ public class Dialog extends JPanel
 			else
 			{
 				DoomImage draw = font.font[translation][character-33];
-				if(x+draw.image.getWidth() > 298)
+				if(x+draw.image.getWidth() > 298 && wordWrap)
 				{
 					y += FONT_HEIGHT;
 					x = startingX;
 				}
-				g.drawImage(draw.image, x - draw.xoffset, y - draw.yoffset, this);
+				if(drawImage)
+					g.drawImage(draw.image, x - draw.xoffset, y - draw.yoffset, this);
 				x += draw.image.getWidth();
 			}
 			i++;
 		}
+		return new Dimension(320, (y - startingY) + FONT_HEIGHT);
 	}
 	public void setBackdrop(short[] data)
 	{

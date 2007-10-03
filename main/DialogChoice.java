@@ -43,6 +43,10 @@ public class DialogChoice
 		{
 			script += "		NODISPLAYCOST " + cost + " * " + cost_check + "\n";
 		}
+		if(altcost != -1)
+		{
+			script += "		ALTCOST " + altcost + " * " + altcost_check + "\n";
+		}
 		script += "		LINK ";
 		if(showNext)
 		{
@@ -55,7 +59,7 @@ public class DialogChoice
 	public String toString() //toString() returns what ZDoom/Strife would print
 	{
 		String returnString = getText();
-		if(cost != -1)
+		if(cost != -1 && !noDisplayCost)
 		{
 			returnString += " for " + cost_check;
 		}
