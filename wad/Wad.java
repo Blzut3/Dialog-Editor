@@ -20,7 +20,7 @@ public class Wad
 		{
 			if(new File(wadFile).exists() == false)
 			{
-				Main.fatalError("Could not find IWad.");
+				Main.fatalError("Could not find wad.");
 			}
 		}
 		catch(Exception e)

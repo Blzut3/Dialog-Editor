@@ -9,9 +9,11 @@ import javax.swing.*;
 
 public class Main
 {
+	public static String version = "v0.3 Alpha";
 	public static String config = "strife";
 	public static Config configuration;
 	public static Wad iwad;
+	public static Wad pwad;
 	public static Palette playpal;
 	public static Font font;
 	public static GUI gui;
@@ -22,9 +24,36 @@ public class Main
 	{
 		JFrame.setDefaultLookAndFeelDecorated(true);
 		System.out.println("Reading Config");
-		if(args.length > 0)
+		String argName = null; //read in any params.
+		for(int i = 0;i < args.length;i++)
 		{
-			config = args[0];
+			if(args.length == 1)
+			{
+				argName = "file";
+			}
+			if(argName == null)
+			{
+				if(args[i].equals("-config"))
+				{
+					argName = "config";
+				}
+				else if(args[i].equals("-file"))
+				{
+					argName = "file";
+				}
+			}
+			else
+			{
+				if(argName.equals("config"))
+				{
+					config = args[i];
+				}
+				else if(argName.equals("file"))
+				{
+					pwad = new Wad(args[i]);
+				}
+				argName = null;
+			}
 		}
 		File configFile = new File(config + ".cfg");
 		if(!configFile.exists())
@@ -35,18 +64,39 @@ public class Main
 		configuration = new Config(config + ".cfg");
 		System.out.println("Reading IWad");
 		iwad = new Wad(configuration.iwad);
+		if(pwad == null && configuration.pwad.equals("") == false)
+		{
+			pwad = new Wad(configuration.pwad);
+		}
+		if(pwad != null)
+		{
+			System.out.println("Reading PWad");
+			short[] configData = pwad.getDataForLump(pwad.getLumpByName("DLEDCONF"));
+			configuration.readConfigLump(configData);
+		}
 		System.out.println("Retrieving Palette");
 		Lump paletteLump = iwad.getLumpByName("PLAYPAL");
+		if(pwad != null && pwad.getLumpByName("PLAYPAL") != null) //if a palette exists in the pwad load it instead.
+		{
+			paletteLump = pwad.getLumpByName("PLAYPAL");
+		}
 		if(paletteLump == null)
 		{
-			fatalError("Could not find palette in iwad.");
+			fatalError("Could not find palette in wad(s).");
 		}
 		playpal = new Palette(iwad.getDataForLump(paletteLump, 768));
 		System.out.println("Preparing Font");
 		font = new Font(configuration.font);
 		System.out.println("Init GUI");
 		gui = new GUI();
-		script = Script.newScript();
+		if(script == null) //first startup
+		{
+			script = Script.newScript();
+		}
+		else //reboot
+		{
+			gui.setPage(script.NPCs.get(0).pages.get(0));
+		}
 	}
 	public static void fatalError(Exception e, String description)
 	{
@@ -76,10 +126,28 @@ public class Main
 	}
 	public static void updateBackdrop()
 	{
+		boolean usePwad = false;
 		Lump backdrop = iwad.getLumpByName(page.getPanel());
+		if(backdrop == null && pwad != null)
+		{
+			if(pwad.getLumpByName(page.getPanel()) != null)
+			{
+				backdrop = pwad.getLumpByName(page.getPanel());
+				usePwad = true;
+			}
+		}
 		if(backdrop != null)
 		{
-			gui.dialog.setBackdrop(iwad.getDataForLump(backdrop));
+			if(usePwad)
+			{
+				gui.dialog.setBackdrop(pwad.getDataForLump(backdrop));
+				gui.dialogCopy.setBackdrop(pwad.getDataForLump(backdrop));
+			}
+			else
+			{
+				gui.dialog.setBackdrop(iwad.getDataForLump(backdrop));
+				gui.dialogCopy.setBackdrop(iwad.getDataForLump(backdrop));
+			}
 		}
 		else
 		{

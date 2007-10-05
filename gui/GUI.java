@@ -14,8 +14,9 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 {
 	boolean previewOpen = false;
 	JFrame editor = new JFrame("Dialog Editor : " + Main.configuration.mobj.get(0));
+	JFrame previewFrame = null;
 	public Dialog dialog = new Dialog();
-	Dialog dialogCopy = new Dialog();
+	public Dialog dialogCopy = new Dialog();
 	JComboBox dropItemMobj = new JComboBox(getMobjList());
 	JComboBox ifItemMobj = new JComboBox(getMobjList());
 	JComboBox ifItem2Mobj = new JComboBox(getMobjList());
@@ -38,7 +39,8 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		new JMenuItem("Change NPC"),
 		new JMenuItem("Delete NPC"),
 		new JMenuItem("Change Mobj"),
-		new JMenuItem("Preview")
+		new JMenuItem("Preview"),
+		new JMenuItem("Load PWad")
 	};
 	JTabbedPane tabs = new JTabbedPane(JTabbedPane.BOTTOM);
 	JPanel preview = new JPanel(new BorderLayout());
@@ -80,7 +82,7 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		editor.setMinimumSize(new Dimension(655, 502));
 		editor.setJMenuBar(menuBar);
 		editor.add(tabs);
-		editor.add(new JLabel("v0.2 Alpha", JLabel.RIGHT), BorderLayout.SOUTH);
+		editor.add(new JLabel(Main.version, JLabel.RIGHT), BorderLayout.SOUTH);
 		menuBar.add(menu_file);
 		{
 			menu_file.add(menuItem[0]);
@@ -99,6 +101,10 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 			menu_file.add(menuItem[4]);
 			menuItem[4].addActionListener(this);
 			menuItem[4].setActionCommand("Compile");
+			menu_file.addSeparator();
+			menu_file.add(menuItem[10]);
+			menuItem[10].addActionListener(this);
+			menuItem[10].setActionCommand("LoadPWad");
 			menu_file.addSeparator();
 			menu_file.add(menuItem[3]);
 			menuItem[3].addActionListener(this);
@@ -154,7 +160,7 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 			layout.putConstraint(SpringLayout.NORTH, backdropLabel, 5, SpringLayout.NORTH, dialogSettings);
 			layout.putConstraint(SpringLayout.WEST, backdropLabel, 2, SpringLayout.WEST, dialogSettings);
 			backdropPicker.setEditable(true);
-			for(Lump lump : Main.iwad.directory)
+			for(Lump lump : Main.iwad.directory) //look for any likely backdrop candidates
 			{
 				if(lump.name.indexOf("M_") == 0)
 				{
@@ -549,14 +555,28 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		}
 		else if(cmd.equals("Preview"))
 		{
-			JFrame frame = new JFrame("Preview");
-			frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-			frame.add(dialog);
-			frame.setSize(new Dimension(330, 233));
-			frame.setMinimumSize(new Dimension(330, 233));
-			frame.setVisible(true);
-			frame.addWindowListener(this);
+			previewFrame = new JFrame("Preview");
+			previewFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+			previewFrame.add(dialog);
+			previewFrame.setSize(new Dimension(330, 233));
+			previewFrame.setMinimumSize(new Dimension(330, 233));
+			previewFrame.setVisible(true);
+			previewFrame.addWindowListener(this);
 			previewOpen = true;
+		}
+		else if(cmd.equals("LoadPWad"))
+		{
+			int returnValue = fc.showOpenDialog(editor);
+			if(returnValue == JFileChooser.APPROVE_OPTION)
+			{
+				if(previewOpen)
+				{
+					previewFrame.dispose();
+				}
+				editor.dispose();
+				String[] args = {fc.getSelectedFile().toString()};
+				Main.main(args);
+			}
 		}
 		//to compile the file must be saved so we save then compile
 		if(cmd.equals("Compile"))
