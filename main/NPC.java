@@ -24,7 +24,22 @@ public class NPC
 	public void updateModels()
 	{
 		blocks[0] = new SpinnerNumberModel(0, 0, pages.size()-1, 1);
-		blocks[1] = new SpinnerNumberModel(Main.page.if_item_goto, 0, pages.size()-1, 1);
+		if(Main.page != null)
+		{
+			if(Main.page.if_item_goto > pages.size()-1)
+			{
+				Main.page.if_item_goto = 0;
+			}
+			blocks[1] = new SpinnerNumberModel(Main.page.if_item_goto, 0, pages.size()-1, 1);
+		}
+		else
+		{
+			if(pages.get(0).if_item_goto > pages.size()-1)
+			{
+				pages.get(0).if_item_goto = 0;
+			}
+			blocks[1] = new SpinnerNumberModel(pages.get(0).if_item_goto, 0, pages.size()-1, 1);
+		}
 		blocks[2] = new SpinnerNumberModel(0, 0, pages.size()-1, 1);
 		Main.gui.pageSpinner.setModel(getPagesModel());
 		Main.gui.pageSpinner_ifItem.setModel(getPagesModel(1));

@@ -107,9 +107,9 @@ public class MobjPicker implements ActionListener
 					{
 						if(Main.script.NPCs.get(i).actor == lastSelectedMobj)
 						{
-							Main.setPage(Main.script.NPCs.get(i).pages.get(0));
 							Main.script.activeNPC = i;
 							Main.script.NPCs.get(Main.script.activeNPC).updateModels();
+							Main.setPage(Main.script.NPCs.get(i).pages.get(0));
 						}
 					}
 					Main.gui.updateTitle();

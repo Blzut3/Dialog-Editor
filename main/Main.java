@@ -9,7 +9,7 @@ import javax.swing.*;
 
 public class Main
 {
-	public static String version = "v0.3 Alpha";
+	public static String version = "v0.4 Alpha";
 	public static String config = "strife";
 	public static Config configuration;
 	public static Wad iwad;
@@ -152,6 +152,7 @@ public class Main
 		else
 		{
 			gui.dialog.removeBackdrop();
+			gui.dialogCopy.removeBackdrop();
 		}
 	}
 	public static void saveScript(File file)
@@ -326,22 +327,22 @@ public class Main
 						{
 							if(value.indexOf("\"") != -1)
 							{
-								choice.yes = value.substring(value.indexOf("\"")+1, value.lastIndexOf("\""));
+								choice.setYes(value.substring(value.indexOf("\"")+1, value.lastIndexOf("\"")));
 							}
 							else
 							{
-								choice.yes = value;
+								choice.setYes(value);
 							}
 						}
 						else if(command.equals("NO"))
 						{
 							if(value.indexOf("\"") != -1)
 							{
-								choice.no = value.substring(value.indexOf("\"")+1, value.lastIndexOf("\""));
+								choice.setNo(value.substring(value.indexOf("\"")+1, value.lastIndexOf("\"")));
 							}
 							else
 							{
-								choice.no = value;
+								choice.setNo(value);
 							}
 						}
 						else if(command.equals("COST"))
@@ -350,7 +351,7 @@ public class Main
 							{
 								continue;
 							}
-							int item = Integer.parseInt(value.substring(0, value.indexOf(" * ")).trim()) - 1;
+							int item = Integer.parseInt(value.substring(0, value.indexOf(" * ")).trim());// - 1;
 							int cost = Integer.parseInt(value.substring(value.indexOf(" * ")+3).trim());
 							choice.cost = item;
 							choice.cost_check = cost;
@@ -362,7 +363,7 @@ public class Main
 							{
 								continue;
 							}
-							int item = Integer.parseInt(value.substring(0, value.indexOf(" * ")).trim()) - 1;
+							int item = Integer.parseInt(value.substring(0, value.indexOf(" * ")).trim());// - 1;
 							int cost = Integer.parseInt(value.substring(value.indexOf(" * ")+3).trim());
 							choice.cost = item;
 							choice.cost_check = cost;
@@ -374,7 +375,7 @@ public class Main
 							{
 								continue;
 							}
-							int item = Integer.parseInt(value.substring(0, value.indexOf(" * ")).trim()) - 1;
+							int item = Integer.parseInt(value.substring(0, value.indexOf(" * ")).trim());// - 1;
 							int cost = Integer.parseInt(value.substring(value.indexOf(" * ")+3).trim());
 							choice.altcost = item;
 							choice.altcost_check = cost;
@@ -416,5 +417,17 @@ public class Main
 		}
 		script.NPCs.get(0).updateModels();
 		return script;
+	}
+	public static Script decompile(Lump lump)
+	{
+		return Decompiler.decompile(iwad.getDataForLump(lump));
+	}
+	public static Script decompile(File file)
+	{
+		return Decompiler.decompile(file);
+	}
+	public static void compile(String file)
+	{
+		Compiler.compile(new File(file));
 	}
 }

@@ -28,6 +28,10 @@ public class DialogBlock
 		{
 			this.panel = panel;
 		}
+		else
+		{
+			this.panel = panel.substring(0, 8);
+		}
 	}
 	public void setDialog(String dialog)
 	{
@@ -41,6 +45,10 @@ public class DialogBlock
 		if(voice.length() <= 8)
 		{
 			this.voice = voice;
+		}
+		else
+		{
+			this.voice = voice.substring(0, 8);
 		}
 	}
 	public String getName()

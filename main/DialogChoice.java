@@ -4,11 +4,11 @@ public class DialogChoice
 {
 	public int give = -1;
 	private String text = "";
-	public int log = -1;
-	public String yes = "";
-	public String no = "";
-	public int cost = -1; //mobj
-	public int cost_check = 0; //amount
+	public int log = 0;
+	private String yes = "";
+	private String no = "";
+	public int cost = 0; //mobj
+	public int cost_check = -1; //amount
 	public boolean noDisplayCost = false;
 	public int altcost = -1;
 	public int altcost_check = 0;
@@ -23,7 +23,7 @@ public class DialogChoice
 			script += "		GIVE " + give + "\n";
 		}
 		script += "		TEXT \"" + text + "\"\n";
-		if(log != -1)
+		if(log != 0)
 		{
 			script += "		LOG " + log + "\n";
 		}
@@ -71,6 +71,43 @@ public class DialogChoice
 	}
 	public void setText(String text)
 	{
-		this.text = text;
+		if(text.length() <= 32)
+		{
+			this.text = text;
+		}
+		else
+		{
+			this.text = text.substring(0, 32);
+		}
+	}
+	public String getYes()
+	{
+		return yes;
+	}
+	public void setYes(String text)
+	{
+		if(text.length() <= 80)
+		{
+			yes = text;
+		}
+		else
+		{
+			yes = text.substring(0, 80);
+		}
+	}
+	public String getNo()
+	{
+		return no;
+	}
+	public void setNo(String text)
+	{
+		if(text.length() <= 80)
+		{
+			no = text;
+		}
+		else
+		{
+			no = text.substring(0, 80);
+		}
 	}
 }

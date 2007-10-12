@@ -40,7 +40,8 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		new JMenuItem("Delete NPC"),
 		new JMenuItem("Change Mobj"),
 		new JMenuItem("Preview"),
-		new JMenuItem("Load PWad")
+		new JMenuItem("Load PWad"),
+		new JMenuItem("Decompile")
 	};
 	JTabbedPane tabs = new JTabbedPane(JTabbedPane.BOTTOM);
 	JPanel preview = new JPanel(new BorderLayout());
@@ -60,7 +61,7 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 	public JSpinner pageSpinner = new JSpinner();
 	public JSpinner pageSpinner_ifItem = new JSpinner();
 	public JSpinner pageSpinner_link = new JSpinner();
-	JSpinner logSpinner = new JSpinner(new SpinnerNumberModel(-1, -1, 99999, 1));
+	JSpinner logSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 99999, 1));
 	JSpinner costSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 65535, 1));
 	JSpinner altCostSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 65535, 1));
 	JCheckBox noDisplayCost = new JCheckBox();
@@ -101,6 +102,9 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 			menu_file.add(menuItem[4]);
 			menuItem[4].addActionListener(this);
 			menuItem[4].setActionCommand("Compile");
+			menu_file.add(menuItem[11]);
+			menuItem[11].addActionListener(this);
+			menuItem[11].setActionCommand("Decompile");
 			menu_file.addSeparator();
 			menu_file.add(menuItem[10]);
 			menuItem[10].addActionListener(this);
@@ -357,15 +361,15 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 	public void setChoice(DialogChoice choice)
 	{
 		choiceText.setText(choice.getText());
-		yesText.setText(choice.yes);
-		noText.setText(choice.no);
+		yesText.setText(choice.getYes());
+		noText.setText(choice.getNo());
 		logSpinner.getModel().setValue(choice.log);
 		costSpinner.getModel().setValue(choice.cost_check);
 		altCostSpinner.getModel().setValue(choice.altcost_check);
 		giveMobj.setSelectedIndex(choice.give+1);
 		costMobj.setSelectedIndex(choice.cost+1);
 		altCostMobj.setSelectedIndex(choice.altcost+1);
-		noDisplayCost.setSelected(choice.noDisplayCost);
+		noDisplayCost.setSelected(!choice.noDisplayCost);
 		showNext.setSelected(choice.showNext);
 		pageSpinner_link.getModel().setValue(choice.link);
 		if(previewOpen)
@@ -409,6 +413,10 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		}
 		else if(cmd.equals("NewChoice"))
 		{
+			if(Main.page.choices.size() == 5) //max of 5 choices
+			{
+				return;
+			}
 			DialogChoice choice = new DialogChoice();
 			choice.setText("New Choice");
 			Main.page.choices.add(choice);
@@ -439,6 +447,10 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		}
 		else if(cmd.equals("NewNPC"))
 		{
+			if(Main.script.NPCs.size() == 256) //according to KSSC there is a limit of 256 npcs
+			{
+				return;
+			}
 			//find unused npc
 			int nextUnused = 0;
 			for(int i = 0;i < Main.script.NPCs.size();i++)
@@ -503,8 +515,8 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 			DialogChoice choice = Main.page.choices.get(choicePicker.getSelectedIndex());
 			choicePicker.repaint(); //update the choice picker
 			choice.setText(choiceText.getText());
-			choice.yes = yesText.getText();
-			choice.no = noText.getText();
+			choice.setYes(yesText.getText());
+			choice.setNo(noText.getText());
 			choice.give = giveMobj.getSelectedIndex()-1;
 			choice.cost = costMobj.getSelectedIndex()-1;
 			choice.cost_check = (Integer) costSpinner.getModel().getValue();
@@ -550,6 +562,22 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 				{
 					Main.script = Main.readScript(fc.getSelectedFile());
 					Main.setPage(Main.script.NPCs.get(0).pages.get(0));
+					updateTitle();
+				}
+			}
+		}
+		else if(cmd.equals("Decompile"))
+		{
+			Object[] options = {"Yes", "No"};
+			int value = JOptionPane.showOptionDialog(editor, "Are you sure you want to decompile a script?\nAny unsaved changes will be lost.", "Decompile Script Confirmation", JOptionPane.WARNING_MESSAGE, JOptionPane.YES_NO_OPTION, null, options, options[0]);
+			if(value == 0) //Must have chosen yes.
+			{
+				int returnValue = fc.showOpenDialog(editor);
+				if(returnValue == JFileChooser.APPROVE_OPTION)
+				{
+					Main.script = Main.decompile(fc.getSelectedFile());
+					Main.setPage(Main.script.NPCs.get(0).pages.get(0));
+					updateTitle();
 				}
 			}
 		}
@@ -581,14 +609,17 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		//to compile the file must be saved so we save then compile
 		if(cmd.equals("Compile"))
 		{
-			try
+			String compileTo = fc.getSelectedFile().toString();
+			if(compileTo.lastIndexOf(".") != -1)
 			{
-				Runtime.getRuntime().exec("KSSC.exe \"" + fc.getSelectedFile().toString() + "\"");
+				compileTo = compileTo.substring(0, compileTo.lastIndexOf("."));
 			}
-			catch(Exception exception)
+			compileTo += ".lmp";
+			if(compileTo.equals(fc.getSelectedFile()))
 			{
-				Main.error(exception, "Could not compile.");
+				compileTo = fc.getSelectedFile() + ".o";
 			}
+			Main.compile(compileTo);
 		}
 	}
 	public void updateTitle()
