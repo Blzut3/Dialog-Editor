@@ -107,10 +107,15 @@ public class Decompiler
 				choice.altcost_check = altCost_amount;
 				choice.setText(text);
 				choice.setYes(yes);
-				if(link >= 0)
+				if(link > 0)
 				{
 					choice.showNext = false;
 					choice.link = link-1;
+				}
+				else if(link == 0)
+				{
+					choice.showNext = false;
+					choice.link = 0;
 				}
 				else
 				{

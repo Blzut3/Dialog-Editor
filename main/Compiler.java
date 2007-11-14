@@ -33,6 +33,12 @@ public class Compiler
 						{
 							choice = page.choices.get(i);
 						}
+						else
+						{
+							byte[] dummy = new byte[228];
+							out.write(dummy);
+							continue;
+						}
 						//prepare the link value
 						int link = choice.link+1;
 						if(choice.showNext)
@@ -83,9 +89,9 @@ public class Compiler
 			Main.error(e, "Could not write compiled output.");
 		}
 	}
-	private static byte[] putInteger(int in)
+	private static byte[] putInteger(long in)
 	{
-		String str = Integer.toHexString(in);
+		String str = Long.toHexString(in);
 		while(str.length() < 8)
 			str = "0" + str;
 		byte[] value = {
@@ -98,11 +104,13 @@ public class Compiler
 	}
 	private static byte[] putSignedInteger(int in)
 	{
+		long out = in;
 		if(in < 0)
 		{
-			in = 2147483647 - in; //this would be a - negative so it automatically becomes +
+			out = (long) Integer.MAX_VALUE*2;
+			out = out + (long) (in+2);
 		}
-		return putInteger(in);
+		return putInteger(out);
 	}
 	private static byte[] putString(String in, int length)
 	{

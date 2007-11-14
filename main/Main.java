@@ -9,7 +9,7 @@ import javax.swing.*;
 
 public class Main
 {
-	public static String version = "v0.4 Alpha";
+	public static String version = "v0.5 Alpha";
 	public static String config = "strife";
 	public static Config configuration;
 	public static Wad iwad;
