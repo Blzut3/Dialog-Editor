@@ -24,4 +24,14 @@ public class Script
 		}
 		return script;
 	}
+	public String makeUSDF()
+	{
+		String script = "namespace = \"Strife\";\ninclude = \"SCRIPT00\";\n\n";
+		for(NPC npc: NPCs)
+		{
+			script += "//" + Main.configuration.mobj.get(npc.actor) + "\n";
+			script += npc.makeUSDF();
+		}
+		return script;
+	}
 }

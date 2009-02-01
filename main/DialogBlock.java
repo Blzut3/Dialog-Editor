@@ -107,4 +107,31 @@ public class DialogBlock
 		script += "END\n\n";
 		return script;
 	}
+	public String makeUSDF()
+	{
+		String script = "\tpage\n\t{\n\t\tname = \"" + getName() + "\";\n";
+		if(getPanel().equals("") == false)
+			script += "\t\tpanel = \"" + getPanel() + "\";\n";
+		if(getVoice().equals("") == false)
+			script += "\t\tvoice = \"" + getVoice() + "\";\n";
+		script += "\t\tdialog = \"" + getDialog() + "\";\n";
+		if(drop != -1)
+			script += "\t\tdrop = " + drop + ";\n";
+		for(int i = 0;i < 3;i++)
+		{
+			if(if_item[i] != -1)
+			{
+				script += "\t\tifitem\n\t\t{\n\t\t\titem = " + if_item[i] + "\n\t\t\tamount = 1;\n\t\t\tpage = " + if_item_goto + ";\n\t\t}\n";
+			}
+		}
+		if(choices.size() > 0)
+		{
+			for(DialogChoice choice : choices)
+			{
+				script += choice.makeUSDF();
+			}
+		}
+		script += "\t}\n";
+		return script;
+	}
 }

@@ -41,7 +41,8 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 		new JMenuItem("Change Mobj"),
 		new JMenuItem("Preview"),
 		new JMenuItem("Load PWad"),
-		new JMenuItem("Decompile")
+		new JMenuItem("Decompile"),
+		new JMenuItem("Export USDF")
 	};
 	JTabbedPane tabs = new JTabbedPane(JTabbedPane.BOTTOM);
 	JPanel preview = new JPanel(new BorderLayout());
@@ -98,6 +99,10 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 			menuItem[2].addActionListener(this);
 			menuItem[2].setActionCommand("Save");
 			menuItem[2].setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
+			menu_file.addSeparator();
+			menu_file.add(menuItem[12]);
+			menuItem[12].addActionListener(this);
+			menuItem[12].setActionCommand("ExportUSDF");
 			menu_file.addSeparator();
 			menu_file.add(menuItem[4]);
 			menuItem[4].addActionListener(this);
@@ -528,7 +533,7 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 			if(previewOpen)
 				dialog.repaint();
 		}
-		else if(cmd.equals("Save") || cmd.equals("Compile"))
+		else if(cmd.equals("Save") || cmd.equals("Compile") || cmd.equals("ExportUSDF"))
 		{
 			if(fc.getSelectedFile() == null)
 			{
@@ -538,7 +543,10 @@ public class GUI extends WindowAdapter implements ActionListener, CaretListener,
 					return;
 				}
 			}
-			Main.saveScript(fc.getSelectedFile());
+			if(cmd.equals("ExportUSDF"))
+				Main.exportUSDF(fc.getSelectedFile());
+			else
+				Main.saveScript(fc.getSelectedFile());
 		}
 		else if(cmd.equals("New"))
 		{

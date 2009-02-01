@@ -9,7 +9,7 @@ import javax.swing.*;
 
 public class Main
 {
-	public static String version = "v0.5 Alpha";
+	public static String version = "v0.6 beta";
 	public static String config = "strife";
 	public static Config configuration;
 	public static Wad iwad;
@@ -161,6 +161,19 @@ public class Main
 		{
 			FileOutputStream out = new FileOutputStream(file);
 			out.write(script.makeScript().trim().getBytes());
+			out.close();
+		}
+		catch(Exception e)
+		{
+			error(e, "Could not save.");
+		}
+	}
+	public static void exportUSDF(File file)
+	{
+		try
+		{
+			FileOutputStream out = new FileOutputStream(file);
+			out.write(script.makeUSDF().trim().getBytes());
 			out.close();
 		}
 		catch(Exception e)

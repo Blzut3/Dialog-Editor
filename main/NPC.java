@@ -91,6 +91,16 @@ public class NPC
 		}
 		return script;
 	}
+	public String makeUSDF()
+	{
+		String script = "conversation\n{\n\tactor = " + actor + ";\n";
+		for(DialogBlock page : pages)
+		{
+			script += page.makeUSDF();
+		}
+		script += "}\n\n";
+		return script;
+	}
 	public static NPC newNPC()
 	{
 		NPC npc = new NPC();

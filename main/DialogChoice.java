@@ -56,6 +56,29 @@ public class DialogChoice
 		script += "	;\n";
 		return script;
 	}
+	public String makeUSDF()
+	{
+		String script = "\t\tchoice\n\t\t{\n\t\t\ttext = \"" + text + "\";\n";
+		if(cost != -1)
+			script += "\t\t\tcost\n\t\t\t{\n\t\t\t\titem = " + cost + ";\n\t\t\t\tamount = " + cost_check + ";\n\t\t\t}\n";
+		if(altcost != -1)
+			script += "\t\t\tcost\n\t\t\t{\n\t\t\t\titem = " + altcost + ";\n\t\t\t\tamount = " + altcost_check + ";\n\t\t\t}\n";
+		if(noDisplayCost)
+			script += "\t\t\tdisplaycost = false;\n";
+		if(yes.equals("") == false)
+			script += "\t\t\tyesmessage = \"" + yes + "\";\n";
+		if(no.equals("") == false)
+			script += "\t\t\tnomessage = \"" + no + "\";\n";
+		if(log != 0)
+			script += "\t\t\tlog = \"LOG" + log + "\";\n";
+		if(give != -1)
+			script += "\t\t\tgiveitem = " + give + ";\n";
+		script += "\t\t\tnextpage = " + (link+1) + ";\n";
+		if(!showNext)
+			script += "\t\t\tclosedialog = true;\n";
+		script += "\t\t}\n";
+		return script;
+	}
 	public String toString() //toString() returns what ZDoom/Strife would print
 	{
 		String returnString = getText();
